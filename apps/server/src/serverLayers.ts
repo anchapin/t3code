@@ -1,6 +1,7 @@
 import path from "node:path";
 
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import * as NodeContext from "@effect/platform-node/NodeContext";
+import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem";
 import { Effect, FileSystem, Layer } from "effect";
 import * as SqlClient from "effect/unstable/sql/SqlClient";
 
@@ -19,6 +20,8 @@ import { OrchestrationProjectionSnapshotQueryLive } from "./orchestration/Layers
 import { ProviderRuntimeIngestionLive } from "./orchestration/Layers/ProviderRuntimeIngestion";
 import { ProviderUnsupportedError } from "./provider/Errors";
 import { makeCodexAdapterLive } from "./provider/Layers/CodexAdapter";
+import { makeOpenHandsAdapterLive } from "./provider/Layers/OpenHandsAdapter";
+import { OpenHandsAdapter } from "./provider/Services/OpenHandsAdapter";
 import { ProviderAdapterRegistryLive } from "./provider/Layers/ProviderAdapterRegistry";
 import { makeProviderServiceLive } from "./provider/Layers/ProviderService";
 import { ProviderSessionDirectoryLive } from "./provider/Layers/ProviderSessionDirectory";
@@ -57,8 +60,21 @@ export function makeServerProviderLayer(): Layer.Layer<
     const codexAdapterLayer = makeCodexAdapterLive(
       nativeEventLogger ? { nativeEventLogger } : undefined,
     );
+    const openHandsAdapterLayer = Layer.effect(
+      OpenHandsAdapter,
+      Effect.gen(function* () {
+        const config = yield* ServerConfig;
+        const logPath = `${config.logging.eventLogDir}/openhands-events-${Date.now()}.jsonl`;
+
+        return makeOpenHandsAdapterLive({
+          ...(nativeEventLogger ? { nativeEventLogger } : {}),
+          nativeEventLogPath: logPath,
+        });
+      }),
+    );
     const adapterRegistryLayer = ProviderAdapterRegistryLive.pipe(
       Layer.provide(codexAdapterLayer),
+      Layer.provide(openHandsAdapterLayer),
       Layer.provideMerge(providerSessionDirectoryLayer),
     );
     return makeProviderServiceLive(
@@ -125,5 +141,5 @@ export function makeServerRuntimeServicesLayer() {
     gitManagerLayer,
     terminalLayer,
     KeybindingsLive,
-  ).pipe(Layer.provideMerge(NodeServices.layer));
+  ).pipe(Layer.provideMerge(NodeContext.layer), Layer.provideMerge(NodeFileSystem.layer));
 }

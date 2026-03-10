@@ -6,12 +6,12 @@ const PROJECT_WRITE_FILE_PATH_MAX_LENGTH = 512;
 
 export const ProjectSearchEntriesInput = Schema.Struct({
   cwd: TrimmedNonEmptyString,
-  query: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
-  limit: PositiveInt.check(Schema.isLessThanOrEqualTo(PROJECT_SEARCH_ENTRIES_MAX_LIMIT)),
+  query: TrimmedNonEmptyString.pipe(Schema.maxLength(256)),
+  limit: PositiveInt.pipe(Schema.lessThanOrEqualTo(PROJECT_SEARCH_ENTRIES_MAX_LIMIT)),
 });
 export type ProjectSearchEntriesInput = typeof ProjectSearchEntriesInput.Type;
 
-const ProjectEntryKind = Schema.Literals(["file", "directory"]);
+const ProjectEntryKind = Schema.Literal("file", "directory");
 
 export const ProjectEntry = Schema.Struct({
   path: TrimmedNonEmptyString,
@@ -28,8 +28,8 @@ export type ProjectSearchEntriesResult = typeof ProjectSearchEntriesResult.Type;
 
 export const ProjectWriteFileInput = Schema.Struct({
   cwd: TrimmedNonEmptyString,
-  relativePath: TrimmedNonEmptyString.check(
-    Schema.isMaxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH),
+  relativePath: TrimmedNonEmptyString.pipe(
+    Schema.maxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH),
   ),
   contents: Schema.String,
 });

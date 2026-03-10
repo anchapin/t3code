@@ -63,6 +63,10 @@ export function attachmentRelativePath(attachment: ChatAttachment): string {
       });
       return `${attachment.id}${extension}`;
     }
+    default: {
+      // For other attachment types, return the ID with no extension
+      return attachment.id;
+    }
   }
 }
 

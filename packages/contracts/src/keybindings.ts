@@ -20,27 +20,24 @@ const STATIC_KEYBINDING_COMMANDS = [
 
 export const SCRIPT_RUN_COMMAND_PATTERN = Schema.TemplateLiteral([
   Schema.Literal("script."),
-  Schema.NonEmptyString.check(
-    Schema.isMaxLength(MAX_SCRIPT_ID_LENGTH),
-    Schema.isPattern(/^[a-z0-9][a-z0-9-]*$/),
-  ),
+  Schema.String.pipe(Schema.maxLength(MAX_SCRIPT_ID_LENGTH), Schema.pattern(/^[a-z0-9][a-z0-9-]*$/)),
   Schema.Literal(".run"),
 ]);
 
 export const KeybindingCommand = Schema.Union([
-  Schema.Literals(STATIC_KEYBINDING_COMMANDS),
+  Schema.Literal(...STATIC_KEYBINDING_COMMANDS),
   SCRIPT_RUN_COMMAND_PATTERN,
 ]);
 export type KeybindingCommand = typeof KeybindingCommand.Type;
 
-const KeybindingValue = TrimmedString.check(
-  Schema.isMinLength(1),
-  Schema.isMaxLength(MAX_KEYBINDING_VALUE_LENGTH),
+const KeybindingValue = TrimmedString.pipe(
+  Schema.minLength(1),
+  Schema.maxLength(MAX_KEYBINDING_VALUE_LENGTH),
 );
 
-const KeybindingWhen = TrimmedString.check(
-  Schema.isMinLength(1),
-  Schema.isMaxLength(MAX_KEYBINDING_WHEN_LENGTH),
+const KeybindingWhen = TrimmedString.pipe(
+  Schema.minLength(1),
+  Schema.maxLength(MAX_KEYBINDING_WHEN_LENGTH),
 );
 export const KeybindingRule = Schema.Struct({
   key: KeybindingValue,
@@ -49,8 +46,8 @@ export const KeybindingRule = Schema.Struct({
 });
 export type KeybindingRule = typeof KeybindingRule.Type;
 
-export const KeybindingsConfig = Schema.Array(KeybindingRule).check(
-  Schema.isMaxLength(MAX_KEYBINDINGS_COUNT),
+export const KeybindingsConfig = Schema.Array(KeybindingRule).pipe(
+  Schema.maxLength(MAX_KEYBINDINGS_COUNT),
 );
 export type KeybindingsConfig = typeof KeybindingsConfig.Type;
 
@@ -97,7 +94,7 @@ export const ResolvedKeybindingRule = Schema.Struct({
 }).annotate({ parseOptions: { onExcessProperty: "ignore" } });
 export type ResolvedKeybindingRule = typeof ResolvedKeybindingRule.Type;
 
-export const ResolvedKeybindingsConfig = Schema.Array(ResolvedKeybindingRule).check(
-  Schema.isMaxLength(MAX_KEYBINDINGS_COUNT),
+export const ResolvedKeybindingsConfig = Schema.Array(ResolvedKeybindingRule).pipe(
+  Schema.maxLength(MAX_KEYBINDINGS_COUNT),
 );
 export type ResolvedKeybindingsConfig = typeof ResolvedKeybindingsConfig.Type;

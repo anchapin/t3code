@@ -5,21 +5,21 @@ const TrimmedNonEmptyStringSchema = TrimmedNonEmptyString;
 
 // Domain Types
 
-export const GitStackedAction = Schema.Literals(["commit", "commit_push", "commit_push_pr"]);
+export const GitStackedAction = Schema.Literal("commit", "commit_push", "commit_push_pr");
 export type GitStackedAction = typeof GitStackedAction.Type;
-const GitCommitStepStatus = Schema.Literals(["created", "skipped_no_changes"]);
-const GitPushStepStatus = Schema.Literals([
+const GitCommitStepStatus = Schema.Literal("created", "skipped_no_changes");
+const GitPushStepStatus = Schema.Literal(
   "pushed",
   "skipped_not_requested",
   "skipped_up_to_date",
-]);
-const GitBranchStepStatus = Schema.Literals(["created", "skipped_not_requested"]);
-const GitPrStepStatus = Schema.Literals([
+);
+const GitBranchStepStatus = Schema.Literal("created", "skipped_not_requested");
+const GitPrStepStatus = Schema.Literal(
   "created",
   "opened_existing",
   "skipped_not_requested",
-]);
-const GitStatusPrState = Schema.Literals(["open", "closed", "merged"]);
+);
+const GitStatusPrState = Schema.Literal("open", "closed", "merged");
 
 export const GitBranch = Schema.Struct({
   name: TrimmedNonEmptyStringSchema,
@@ -27,7 +27,7 @@ export const GitBranch = Schema.Struct({
   remoteName: Schema.optional(TrimmedNonEmptyStringSchema),
   current: Schema.Boolean,
   isDefault: Schema.Boolean,
-  worktreePath: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),
+  worktreePath: Schema.NullOr(TrimmedNonEmptyStringSchema),
 });
 export type GitBranch = typeof GitBranch.Type;
 
@@ -51,7 +51,7 @@ export type GitPullInput = typeof GitPullInput.Type;
 export const GitRunStackedActionInput = Schema.Struct({
   cwd: TrimmedNonEmptyStringSchema,
   action: GitStackedAction,
-  commitMessage: Schema.optional(TrimmedNonEmptyStringSchema.check(Schema.isMaxLength(10_000))),
+  commitMessage: Schema.optional(TrimmedNonEmptyStringSchema.pipe(Schema.maxLength(10_000))),
   featureBranch: Schema.optional(Schema.Boolean),
 });
 export type GitRunStackedActionInput = typeof GitRunStackedActionInput.Type;
@@ -105,7 +105,7 @@ const GitStatusPr = Schema.Struct({
 });
 
 export const GitStatusResult = Schema.Struct({
-  branch: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),
+  branch: Schema.NullOr(TrimmedNonEmptyStringSchema),
   hasWorkingTreeChanges: Schema.Boolean,
   workingTree: Schema.Struct({
     files: Schema.Array(
@@ -165,8 +165,8 @@ export const GitRunStackedActionResult = Schema.Struct({
 export type GitRunStackedActionResult = typeof GitRunStackedActionResult.Type;
 
 export const GitPullResult = Schema.Struct({
-  status: Schema.Literals(["pulled", "skipped_up_to_date"]),
+  status: Schema.Literal("pulled", "skipped_up_to_date"),
   branch: TrimmedNonEmptyStringSchema,
-  upstreamBranch: TrimmedNonEmptyStringSchema.pipe(Schema.NullOr),
+  upstreamBranch: Schema.NullOr(TrimmedNonEmptyStringSchema),
 });
 export type GitPullResult = typeof GitPullResult.Type;

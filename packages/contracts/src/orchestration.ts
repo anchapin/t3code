@@ -27,45 +27,49 @@ export const ORCHESTRATION_WS_CHANNELS = {
   domainEvent: "orchestration.domainEvent",
 } as const;
 
-export const ProviderKind = Schema.Literal("codex");
+export const ProviderKind = Schema.Literal("codex", "openhands");
 export type ProviderKind = typeof ProviderKind.Type;
-export const ProviderApprovalPolicy = Schema.Literals([
+export const ProviderApprovalPolicy = Schema.Literal(
   "untrusted",
   "on-failure",
   "on-request",
   "never",
-]);
+);
 export type ProviderApprovalPolicy = typeof ProviderApprovalPolicy.Type;
-export const ProviderSandboxMode = Schema.Literals([
+export const ProviderSandboxMode = Schema.Literal(
   "read-only",
   "workspace-write",
   "danger-full-access",
-]);
+);
 export type ProviderSandboxMode = typeof ProviderSandboxMode.Type;
 export const DEFAULT_PROVIDER_KIND: ProviderKind = "codex";
 const CodexProviderStartOptions = Schema.Struct({
   binaryPath: Schema.optional(TrimmedNonEmptyString),
   homePath: Schema.optional(TrimmedNonEmptyString),
 });
+const OpenHandsProviderStartOptions = Schema.Struct({
+  binaryPath: Schema.optional(TrimmedNonEmptyString),
+});
 const ProviderStartOptions = Schema.Struct({
   codex: Schema.optional(CodexProviderStartOptions),
+  openhands: Schema.optional(OpenHandsProviderStartOptions),
 });
-export const RuntimeMode = Schema.Literals(["approval-required", "full-access"]);
+export const RuntimeMode = Schema.Literal("approval-required", "full-access");
 export type RuntimeMode = typeof RuntimeMode.Type;
 export const DEFAULT_RUNTIME_MODE: RuntimeMode = "full-access";
-export const ProviderInteractionMode = Schema.Literals(["default", "plan"]);
+export const ProviderInteractionMode = Schema.Literal("default", "plan");
 export type ProviderInteractionMode = typeof ProviderInteractionMode.Type;
 export const DEFAULT_PROVIDER_INTERACTION_MODE: ProviderInteractionMode = "default";
-export const ProviderRequestKind = Schema.Literals(["command", "file-read", "file-change"]);
+export const ProviderRequestKind = Schema.Literal("command", "file-read", "file-change");
 export type ProviderRequestKind = typeof ProviderRequestKind.Type;
-export const AssistantDeliveryMode = Schema.Literals(["buffered", "streaming"]);
+export const AssistantDeliveryMode = Schema.Literal("buffered", "streaming");
 export type AssistantDeliveryMode = typeof AssistantDeliveryMode.Type;
-export const ProviderApprovalDecision = Schema.Literals([
+export const ProviderApprovalDecision = Schema.Literal(
   "accept",
   "acceptForSession",
   "decline",
   "cancel",
-]);
+);
 export type ProviderApprovalDecision = typeof ProviderApprovalDecision.Type;
 export const ProviderUserInputAnswers = Schema.Record(Schema.String, Schema.Unknown);
 export type ProviderUserInputAnswers = typeof ProviderUserInputAnswers.Type;
@@ -79,28 +83,28 @@ const CHAT_ATTACHMENT_ID_MAX_CHARS = 128;
 export const CorrelationId = CommandId;
 export type CorrelationId = typeof CorrelationId.Type;
 
-const ChatAttachmentId = TrimmedNonEmptyString.check(
-  Schema.isMaxLength(CHAT_ATTACHMENT_ID_MAX_CHARS),
-  Schema.isPattern(/^[a-z0-9_-]+$/i),
+const ChatAttachmentId = TrimmedNonEmptyString.pipe(
+  Schema.maxLength(CHAT_ATTACHMENT_ID_MAX_CHARS),
+  Schema.pattern(/^[a-z0-9_-]+$/i),
 );
 export type ChatAttachmentId = typeof ChatAttachmentId.Type;
 
 export const ChatImageAttachment = Schema.Struct({
   type: Schema.Literal("image"),
   id: ChatAttachmentId,
-  name: TrimmedNonEmptyString.check(Schema.isMaxLength(255)),
-  mimeType: TrimmedNonEmptyString.check(Schema.isMaxLength(100), Schema.isPattern(/^image\//i)),
-  sizeBytes: NonNegativeInt.check(Schema.isLessThanOrEqualTo(PROVIDER_SEND_TURN_MAX_IMAGE_BYTES)),
+  name: TrimmedNonEmptyString.pipe(Schema.maxLength(255)),
+  mimeType: TrimmedNonEmptyString.pipe(Schema.maxLength(100), Schema.pattern(/^image\//i)),
+  sizeBytes: NonNegativeInt.pipe(Schema.lessThanOrEqualTo(PROVIDER_SEND_TURN_MAX_IMAGE_BYTES)),
 });
 export type ChatImageAttachment = typeof ChatImageAttachment.Type;
 
 const UploadChatImageAttachment = Schema.Struct({
   type: Schema.Literal("image"),
-  name: TrimmedNonEmptyString.check(Schema.isMaxLength(255)),
-  mimeType: TrimmedNonEmptyString.check(Schema.isMaxLength(100), Schema.isPattern(/^image\//i)),
-  sizeBytes: NonNegativeInt.check(Schema.isLessThanOrEqualTo(PROVIDER_SEND_TURN_MAX_IMAGE_BYTES)),
-  dataUrl: TrimmedNonEmptyString.check(
-    Schema.isMaxLength(PROVIDER_SEND_TURN_MAX_IMAGE_DATA_URL_CHARS),
+  name: TrimmedNonEmptyString.pipe(Schema.maxLength(255)),
+  mimeType: TrimmedNonEmptyString.pipe(Schema.maxLength(100), Schema.pattern(/^image\//i)),
+  sizeBytes: NonNegativeInt.pipe(Schema.lessThanOrEqualTo(PROVIDER_SEND_TURN_MAX_IMAGE_BYTES)),
+  dataUrl: TrimmedNonEmptyString.pipe(
+    Schema.maxLength(PROVIDER_SEND_TURN_MAX_IMAGE_DATA_URL_CHARS),
   ),
 });
 export type UploadChatImageAttachment = typeof UploadChatImageAttachment.Type;
@@ -110,14 +114,14 @@ export type ChatAttachment = typeof ChatAttachment.Type;
 const UploadChatAttachment = Schema.Union([UploadChatImageAttachment]);
 export type UploadChatAttachment = typeof UploadChatAttachment.Type;
 
-export const ProjectScriptIcon = Schema.Literals([
+export const ProjectScriptIcon = Schema.Literal(
   "play",
   "test",
   "lint",
   "configure",
   "build",
   "debug",
-]);
+);
 export type ProjectScriptIcon = typeof ProjectScriptIcon.Type;
 
 export const ProjectScript = Schema.Struct({
@@ -141,7 +145,7 @@ export const OrchestrationProject = Schema.Struct({
 });
 export type OrchestrationProject = typeof OrchestrationProject.Type;
 
-export const OrchestrationMessageRole = Schema.Literals(["user", "assistant", "system"]);
+export const OrchestrationMessageRole = Schema.Literal("user", "assistant", "system");
 export type OrchestrationMessageRole = typeof OrchestrationMessageRole.Type;
 
 export const OrchestrationMessage = Schema.Struct({
@@ -168,7 +172,7 @@ export const OrchestrationProposedPlan = Schema.Struct({
 });
 export type OrchestrationProposedPlan = typeof OrchestrationProposedPlan.Type;
 
-export const OrchestrationSessionStatus = Schema.Literals([
+export const OrchestrationSessionStatus = Schema.Literal(
   "idle",
   "starting",
   "running",
@@ -176,7 +180,7 @@ export const OrchestrationSessionStatus = Schema.Literals([
   "interrupted",
   "stopped",
   "error",
-]);
+);
 export type OrchestrationSessionStatus = typeof OrchestrationSessionStatus.Type;
 
 export const OrchestrationSession = Schema.Struct({
@@ -198,7 +202,7 @@ export const OrchestrationCheckpointFile = Schema.Struct({
 });
 export type OrchestrationCheckpointFile = typeof OrchestrationCheckpointFile.Type;
 
-export const OrchestrationCheckpointStatus = Schema.Literals(["ready", "missing", "error"]);
+export const OrchestrationCheckpointStatus = Schema.Literal("ready", "missing", "error");
 export type OrchestrationCheckpointStatus = typeof OrchestrationCheckpointStatus.Type;
 
 export const OrchestrationCheckpointSummary = Schema.Struct({
@@ -212,12 +216,12 @@ export const OrchestrationCheckpointSummary = Schema.Struct({
 });
 export type OrchestrationCheckpointSummary = typeof OrchestrationCheckpointSummary.Type;
 
-export const OrchestrationThreadActivityTone = Schema.Literals([
+export const OrchestrationThreadActivityTone = Schema.Literal(
   "info",
   "tool",
   "approval",
   "error",
-]);
+);
 export type OrchestrationThreadActivityTone = typeof OrchestrationThreadActivityTone.Type;
 
 export const OrchestrationThreadActivity = Schema.Struct({
@@ -232,12 +236,12 @@ export const OrchestrationThreadActivity = Schema.Struct({
 });
 export type OrchestrationThreadActivity = typeof OrchestrationThreadActivity.Type;
 
-const OrchestrationLatestTurnState = Schema.Literals([
+const OrchestrationLatestTurnState = Schema.Literal(
   "running",
   "interrupted",
   "completed",
   "error",
-]);
+);
 export type OrchestrationLatestTurnState = typeof OrchestrationLatestTurnState.Type;
 
 export const OrchestrationLatestTurn = Schema.Struct({
@@ -559,7 +563,7 @@ export const OrchestrationCommand = Schema.Union([
 ]);
 export type OrchestrationCommand = typeof OrchestrationCommand.Type;
 
-export const OrchestrationEventType = Schema.Literals([
+export const OrchestrationEventType = Schema.Literal(
   "project.created",
   "project.meta-updated",
   "project.deleted",
@@ -580,12 +584,12 @@ export const OrchestrationEventType = Schema.Literals([
   "thread.proposed-plan-upserted",
   "thread.turn-diff-completed",
   "thread.activity-appended",
-]);
+);
 export type OrchestrationEventType = typeof OrchestrationEventType.Type;
 
-export const OrchestrationAggregateKind = Schema.Literals(["project", "thread"]);
+export const OrchestrationAggregateKind = Schema.Literal("project", "thread");
 export type OrchestrationAggregateKind = typeof OrchestrationAggregateKind.Type;
-export const OrchestrationActorKind = Schema.Literals(["client", "server", "provider"]);
+export const OrchestrationActorKind = Schema.Literal("client", "server", "provider");
 
 export const ProjectCreatedPayload = Schema.Struct({
   projectId: ProjectId,
@@ -868,14 +872,14 @@ export const OrchestrationEvent = Schema.Union([
 ]);
 export type OrchestrationEvent = typeof OrchestrationEvent.Type;
 
-export const OrchestrationCommandReceiptStatus = Schema.Literals(["accepted", "rejected"]);
+export const OrchestrationCommandReceiptStatus = Schema.Literal("accepted", "rejected");
 export type OrchestrationCommandReceiptStatus = typeof OrchestrationCommandReceiptStatus.Type;
 
 export const TurnCountRange = Schema.Struct({
   fromTurnCount: NonNegativeInt,
   toTurnCount: NonNegativeInt,
-}).check(
-  Schema.makeFilter(
+}).pipe(
+  Schema.filter(
     (input) =>
       input.fromTurnCount <= input.toTurnCount ||
       new SchemaIssue.InvalidValue(Option.some(input.fromTurnCount), {
@@ -893,20 +897,20 @@ export const ThreadTurnDiff = TurnCountRange.mapFields(
   { unsafePreserveChecks: true },
 );
 
-export const ProviderSessionRuntimeStatus = Schema.Literals([
+export const ProviderSessionRuntimeStatus = Schema.Literal(
   "starting",
   "running",
   "stopped",
   "error",
-]);
+);
 export type ProviderSessionRuntimeStatus = typeof ProviderSessionRuntimeStatus.Type;
 
-const ProjectionThreadTurnStatus = Schema.Literals([
+const ProjectionThreadTurnStatus = Schema.Literal(
   "running",
   "completed",
   "interrupted",
   "error",
-]);
+);
 export type ProjectionThreadTurnStatus = typeof ProjectionThreadTurnStatus.Type;
 
 const ProjectionCheckpointRow = Schema.Struct({
@@ -921,7 +925,7 @@ const ProjectionCheckpointRow = Schema.Struct({
 });
 export type ProjectionCheckpointRow = typeof ProjectionCheckpointRow.Type;
 
-export const ProjectionPendingApprovalStatus = Schema.Literals(["pending", "resolved"]);
+export const ProjectionPendingApprovalStatus = Schema.Literal("pending", "resolved");
 export type ProjectionPendingApprovalStatus = typeof ProjectionPendingApprovalStatus.Type;
 
 export const ProjectionPendingApprovalDecision = Schema.NullOr(ProviderApprovalDecision);

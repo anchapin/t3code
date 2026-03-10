@@ -4,20 +4,16 @@ import { TrimmedNonEmptyString } from "./baseSchemas";
 export const DEFAULT_TERMINAL_ID = "default";
 
 const TrimmedNonEmptyStringSchema = TrimmedNonEmptyString;
-const TerminalColsSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(20)).check(
-  Schema.isLessThanOrEqualTo(400),
+const TerminalColsSchema = Schema.Int.pipe(Schema.greaterThanOrEqualTo(20), Schema.lessThanOrEqualTo(400));
+const TerminalRowsSchema = Schema.Int.pipe(Schema.greaterThanOrEqualTo(5), Schema.lessThanOrEqualTo(200));
+const TerminalIdSchema = TrimmedNonEmptyStringSchema.pipe(Schema.maxLength(128));
+const TerminalEnvKeySchema = Schema.String.pipe(
+  Schema.pattern(/^[A-Za-z_][A-Za-z0-9_]*$/),
+  Schema.maxLength(128)
 );
-const TerminalRowsSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(5)).check(
-  Schema.isLessThanOrEqualTo(200),
-);
-const TerminalIdSchema = TrimmedNonEmptyStringSchema.check(Schema.isMaxLength(128));
-const TerminalEnvKeySchema = Schema.String.check(
-  Schema.isPattern(/^[A-Za-z_][A-Za-z0-9_]*$/),
-).check(Schema.isMaxLength(128));
-const TerminalEnvValueSchema = Schema.String.check(Schema.isMaxLength(8_192));
-const TerminalEnvSchema = Schema.Record(TerminalEnvKeySchema, TerminalEnvValueSchema).check(
-  Schema.isMaxProperties(128),
-);
+const TerminalEnvValueSchema = Schema.String.pipe(Schema.maxLength(8_192));
+const TerminalEnvSchema = Schema.Record(TerminalEnvKeySchema, TerminalEnvValueSchema)
+  .pipe(Schema.maxProperties(128));
 
 const TerminalIdWithDefaultSchema = TerminalIdSchema.pipe(
   Schema.withDecodingDefault(() => DEFAULT_TERMINAL_ID),
@@ -45,7 +41,7 @@ export type TerminalOpenInput = Schema.Codec.Encoded<typeof TerminalOpenInput>;
 
 export const TerminalWriteInput = Schema.Struct({
   ...TerminalSessionInput.fields,
-  data: Schema.String.check(Schema.isNonEmpty()).check(Schema.isMaxLength(65_536)),
+  data: Schema.String.pipe(Schema.nonEmptyString).pipe(Schema.maxLength(65_536)),
 });
 export type TerminalWriteInput = Schema.Codec.Encoded<typeof TerminalWriteInput>;
 
@@ -78,11 +74,11 @@ export const TerminalSessionStatus = Schema.Literals(["starting", "running", "ex
 export type TerminalSessionStatus = typeof TerminalSessionStatus.Type;
 
 export const TerminalSessionSnapshot = Schema.Struct({
-  threadId: Schema.String.check(Schema.isNonEmpty()),
-  terminalId: Schema.String.check(Schema.isNonEmpty()),
-  cwd: Schema.String.check(Schema.isNonEmpty()),
+  threadId: Schema.String.pipe(Schema.nonEmptyString),
+  terminalId: Schema.String.pipe(Schema.nonEmptyString),
+  cwd: Schema.String.pipe(Schema.nonEmptyString),
   status: TerminalSessionStatus,
-  pid: Schema.NullOr(Schema.Int.check(Schema.isGreaterThan(0))),
+  pid: Schema.NullOr(Schema.Int.pipe(Schema.greaterThan(0))),
   history: Schema.String,
   exitCode: Schema.NullOr(Schema.Int),
   exitSignal: Schema.NullOr(Schema.Int),
@@ -91,8 +87,8 @@ export const TerminalSessionSnapshot = Schema.Struct({
 export type TerminalSessionSnapshot = typeof TerminalSessionSnapshot.Type;
 
 const TerminalEventBaseSchema = Schema.Struct({
-  threadId: Schema.String.check(Schema.isNonEmpty()),
-  terminalId: Schema.String.check(Schema.isNonEmpty()),
+  threadId: Schema.String.pipe(Schema.nonEmptyString),
+  terminalId: Schema.String.pipe(Schema.nonEmptyString),
   createdAt: Schema.String,
 });
 
@@ -118,7 +114,7 @@ const TerminalExitedEvent = Schema.Struct({
 const TerminalErrorEvent = Schema.Struct({
   ...TerminalEventBaseSchema.fields,
   type: Schema.Literal("error"),
-  message: Schema.String.check(Schema.isNonEmpty()),
+  message: Schema.String.pipe(Schema.nonEmptyString),
 });
 
 const TerminalClearedEvent = Schema.Struct({

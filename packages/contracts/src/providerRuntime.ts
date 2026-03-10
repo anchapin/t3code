@@ -15,12 +15,7 @@ import { ProviderKind } from "./orchestration";
 const TrimmedNonEmptyStringSchema = TrimmedNonEmptyString;
 const UnknownRecordSchema = Schema.Record(Schema.String, Schema.Unknown);
 
-const RuntimeEventRawSource = Schema.Literals([
-  "codex.app-server.notification",
-  "codex.app-server.request",
-  "codex.eventmsg",
-  "codex.sdk.thread-event",
-]);
+const RuntimeEventRawSource = Schema.Literal("codex.app-server.notification", "codex.app-server.request", "codex.eventmsg", "codex.sdk.thread-event");
 export type RuntimeEventRawSource = typeof RuntimeEventRawSource.Type;
 
 export const RuntimeEventRaw = Schema.Struct({
@@ -41,145 +36,37 @@ const ProviderRefs = Schema.Struct({
 });
 export type ProviderRefs = typeof ProviderRefs.Type;
 
-const RuntimeSessionState = Schema.Literals([
-  "starting",
-  "ready",
-  "running",
-  "waiting",
-  "stopped",
-  "error",
-]);
+const RuntimeSessionState = Schema.Literal("starting", "ready", "running", "waiting", "stopped", "error");
 export type RuntimeSessionState = typeof RuntimeSessionState.Type;
 
-const RuntimeThreadState = Schema.Literals([
-  "active",
-  "idle",
-  "archived",
-  "closed",
-  "compacted",
-  "error",
-]);
+const RuntimeThreadState = Schema.Literal("active", "idle", "archived", "closed", "compacted", "error");
 export type RuntimeThreadState = typeof RuntimeThreadState.Type;
 
-const RuntimeTurnState = Schema.Literals([
-  "completed",
-  "failed",
-  "interrupted",
-  "cancelled",
-]);
+const RuntimeTurnState = Schema.Literal("completed", "failed", "interrupted", "cancelled");
 export type RuntimeTurnState = typeof RuntimeTurnState.Type;
 
-const RuntimePlanStepStatus = Schema.Literals(["pending", "inProgress", "completed"]);
+const RuntimePlanStepStatus = Schema.Literal("pending", "inProgress", "completed");
 export type RuntimePlanStepStatus = typeof RuntimePlanStepStatus.Type;
 
-const RuntimeItemStatus = Schema.Literals(["inProgress", "completed", "failed", "declined"]);
+const RuntimeItemStatus = Schema.Literal("inProgress", "completed", "failed", "declined");
 export type RuntimeItemStatus = typeof RuntimeItemStatus.Type;
 
-const RuntimeContentStreamKind = Schema.Literals([
-  "assistant_text",
-  "reasoning_text",
-  "reasoning_summary_text",
-  "plan_text",
-  "command_output",
-  "file_change_output",
-  "unknown",
-]);
+const RuntimeContentStreamKind = Schema.Literal("assistant_text", "reasoning_text", "reasoning_summary_text", "plan_text", "command_output", "file_change_output", "unknown");
 export type RuntimeContentStreamKind = typeof RuntimeContentStreamKind.Type;
 
-const RuntimeSessionExitKind = Schema.Literals(["graceful", "error"]);
+const RuntimeSessionExitKind = Schema.Literal("graceful", "error");
 export type RuntimeSessionExitKind = typeof RuntimeSessionExitKind.Type;
 
-const RuntimeErrorClass = Schema.Literals([
-  "provider_error",
-  "transport_error",
-  "permission_error",
-  "validation_error",
-  "unknown",
-]);
+const RuntimeErrorClass = Schema.Literal("provider_error", "transport_error", "permission_error", "validation_error", "unknown");
 export type RuntimeErrorClass = typeof RuntimeErrorClass.Type;
 
-export const CanonicalItemType = Schema.Literals([
-  "user_message",
-  "assistant_message",
-  "reasoning",
-  "plan",
-  "command_execution",
-  "file_change",
-  "mcp_tool_call",
-  "dynamic_tool_call",
-  "collab_agent_tool_call",
-  "web_search",
-  "image_view",
-  "review_entered",
-  "review_exited",
-  "context_compaction",
-  "error",
-  "unknown",
-]);
+export const CanonicalItemType = Schema.Literal("user_message", "assistant_message", "reasoning", "plan", "command_execution", "file_change", "mcp_tool_call", "dynamic_tool_call", "collab_agent_tool_call", "web_search", "image_view", "review_entered", "review_exited", "context_compaction", "error", "unknown");
 export type CanonicalItemType = typeof CanonicalItemType.Type;
 
-export const CanonicalRequestType = Schema.Literals([
-  "command_execution_approval",
-  "file_read_approval",
-  "file_change_approval",
-  "apply_patch_approval",
-  "exec_command_approval",
-  "tool_user_input",
-  "dynamic_tool_call",
-  "auth_tokens_refresh",
-  "unknown",
-]);
+export const CanonicalRequestType = Schema.Literal("command_execution_approval", "file_read_approval", "file_change_approval", "apply_patch_approval", "exec_command_approval", "tool_user_input", "dynamic_tool_call", "auth_tokens_refresh", "unknown");
 export type CanonicalRequestType = typeof CanonicalRequestType.Type;
 
-const ProviderRuntimeEventType = Schema.Literals([
-  "session.started",
-  "session.configured",
-  "session.state.changed",
-  "session.exited",
-  "thread.started",
-  "thread.state.changed",
-  "thread.metadata.updated",
-  "thread.token-usage.updated",
-  "thread.realtime.started",
-  "thread.realtime.item-added",
-  "thread.realtime.audio.delta",
-  "thread.realtime.error",
-  "thread.realtime.closed",
-  "turn.started",
-  "turn.completed",
-  "turn.aborted",
-  "turn.plan.updated",
-  "turn.proposed.delta",
-  "turn.proposed.completed",
-  "turn.diff.updated",
-  "item.started",
-  "item.updated",
-  "item.completed",
-  "content.delta",
-  "request.opened",
-  "request.resolved",
-  "user-input.requested",
-  "user-input.resolved",
-  "task.started",
-  "task.progress",
-  "task.completed",
-  "hook.started",
-  "hook.progress",
-  "hook.completed",
-  "tool.progress",
-  "tool.summary",
-  "auth.status",
-  "account.updated",
-  "account.rate-limits.updated",
-  "mcp.status.updated",
-  "mcp.oauth.completed",
-  "model.rerouted",
-  "config.warning",
-  "deprecation.notice",
-  "files.persisted",
-  "runtime.warning",
-  "runtime.error",
-]);
+const ProviderRuntimeEventType = Schema.Literal("session.started", "session.configured", "session.state.changed", "session.exited", "thread.started", "thread.state.changed", "thread.metadata.updated", "thread.token-usage.updated", "thread.realtime.started", "thread.realtime.item-added", "thread.realtime.audio.delta", "thread.realtime.error", "thread.realtime.closed", "turn.started", "turn.completed", "turn.aborted", "turn.plan.updated", "turn.proposed.delta", "turn.proposed.completed", "turn.diff.updated", "item.started", "item.updated", "item.completed", "content.delta", "request.opened", "request.resolved", "user-input.requested", "user-input.resolved", "task.started", "task.progress", "task.completed", "hook.started", "hook.progress", "hook.completed", "tool.progress", "tool.summary", "auth.status", "account.updated", "account.rate-limits.updated", "mcp.status.updated", "mcp.oauth.completed", "model.rerouted", "config.warning", "deprecation.notice", "files.persisted", "runtime.warning", "runtime.error");
 export type ProviderRuntimeEventType = typeof ProviderRuntimeEventType.Type;
 
 const SessionStartedType = Schema.Literal("session.started");
@@ -435,7 +322,7 @@ export type TaskProgressPayload = typeof TaskProgressPayload.Type;
 
 const TaskCompletedPayload = Schema.Struct({
   taskId: RuntimeTaskId,
-  status: Schema.Literals(["completed", "failed", "stopped"]),
+  status: Schema.Literal("completed", "failed", "stopped"),
   summary: Schema.optional(TrimmedNonEmptyStringSchema),
   usage: Schema.optional(Schema.Unknown),
 });
@@ -458,7 +345,7 @@ export type HookProgressPayload = typeof HookProgressPayload.Type;
 
 const HookCompletedPayload = Schema.Struct({
   hookId: TrimmedNonEmptyStringSchema,
-  outcome: Schema.Literals(["success", "error", "cancelled"]),
+  outcome: Schema.Literal("success", "error", "cancelled"),
   output: Schema.optional(Schema.String),
   stdout: Schema.optional(Schema.String),
   stderr: Schema.optional(Schema.String),
@@ -969,12 +856,7 @@ const ProviderRuntimeApprovalResolvedEvent = ProviderRuntimeRequestResolvedEvent
 export type ProviderRuntimeApprovalResolvedEvent = ProviderRuntimeRequestResolvedEvent;
 
 // Legacy helper aliases retained for adapters/tests.
-const ProviderRuntimeToolKind = Schema.Literals([
-  "command",
-  "file-read",
-  "file-change",
-  "other",
-]);
+const ProviderRuntimeToolKind = Schema.Literal("command", "file-read", "file-change", "other");
 export type ProviderRuntimeToolKind = typeof ProviderRuntimeToolKind.Type;
 
 export const ProviderRuntimeTurnStatus = RuntimeTurnState;
